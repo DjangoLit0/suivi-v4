@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Suivi Privé V4 — Fitness Dashboard</title>
+  <style>
+    :root{
+      --bg:#070a12; --bg2:#0b1020; --card:rgba(17,24,39,.92);
+      --line:rgba(255,255,255,.08); --text:#e5e7eb; --muted:#94a3b8;
+      --cyan:#22d3ee; --blue:#60a5fa; --amber:#fbbf24; --rose:#fb7185; --green:#86efac;
+      --shadow: 0 16px 60px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;}
+    body{margin:0;background:
+      radial-gradient(1000px 600px at 20% -10%, rgba(34,211,238,.18), transparent 55%),
+      radial-gradient(900px 600px at 80% 0%, rgba(96,165,250,.18), transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+      color:var(--text);
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 80px;}
+    .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+    .title h1{margin:0;font-size:18px;letter-spacing:.2px;}
+    .title p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .chip{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;
+      border:1px solid var(--line);background:rgba(2,6,23,.55);color:var(--muted);font-weight:800;font-size:12px}
+    .chip b{color:var(--text)}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px;}
+    @media(min-width:980px){.grid{grid-template-columns:430px 1fr;}}
+    .grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px;}
+    @media(min-width:980px){.grid2{grid-template-columns:1fr 1fr;}}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px;box-shadow:var(--shadow);backdrop-filter: blur(8px);}
+    h2{margin:0 0 10px;font-size:14px;color:#cbd5e1;letter-spacing:.2px}
+    .row{display:grid;grid-template-columns:1fr 170px;gap:10px;align-items:center;margin:10px 0;}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0;}
+    label{color:var(--muted);font-size:12px;font-weight:800}
+    input,button,select,textarea{
+      width:100%;padding:10px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.12);
+      background:rgba(2,6,23,.6);color:var(--text);outline:none;
+    }
+    textarea{min-height:70px;resize:vertical}
+    input::placeholder,textarea::placeholder{color:#64748b}
+    button{cursor:pointer;border:none;background:linear-gradient(135deg, rgba(34,211,238,.95), rgba(96,165,250,.95));
+      color:#06101f;font-weight:950}
+    button.secondary{background:rgba(2,6,23,.6);border:1px solid rgba(255,255,255,.12);color:var(--text);font-weight:900}
+    button.danger{background:linear-gradient(135deg, rgba(251,113,133,.95), rgba(251,191,36,.95));color:#1b0610}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .actions button{flex:1;min-width:160px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .tab{padding:9px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(2,6,23,.6);
+      color:var(--text);font-weight:900;cursor:pointer}
+    .tab.active{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.10) inset}
+    .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .kpi .box{background:rgba(2,6,23,.6);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px}
+    .kpi .t{color:var(--muted);font-size:11px;font-weight:900}
+    .kpi .v{margin-top:6px;font-size:18px;font-weight:950;letter-spacing:.2px}
+    .mini{color:var(--muted);font-size:12px;line-height:1.35;margin-top:8px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;border:1px solid var(--line);
+      background:rgba(2,6,23,.55);font-size:12px;font-weight:950;color:var(--muted)}
+    .pill.ok{border-color:rgba(134,239,172,.22);color:var(--green);background:rgba(134,239,172,.08)}
+    .pill.warn{border-color:rgba(251,191,36,.25);color:var(--amber);background:rgba(251,191,36,.08)}
+    .pill.bad{border-color:rgba(251,113,133,.25);color:var(--rose);background:rgba(251,113,133,.08)}
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.06)}
+    thead th{position:sticky;top:0;background:rgba(2,6,23,.8);color:var(--muted);font-weight:950;font-size:12px;text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+    tbody td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+    tbody tr:hover{background:rgba(255,255,255,.03)}
+    .chart{background:rgba(2,6,23,.6);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px}
+    canvas{width:100%;height:280px;display:block}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:12px;font-weight:900}
+    .dot{width:10px;height:10px;border-radius:999px;display:inline-block;margin-right:6px}
+    /* Lock */
+    .lockWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .lockCard{max-width:640px;width:100%}
+    .lockTitle{margin:0 0 6px;font-size:18px;font-weight:950}
+    .lockSub{margin:0 0 14px;color:var(--muted)}
+    .two{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+    .note{margin-top:10px;padding:10px;border-radius:16px;border:1px solid rgba(34,211,238,.18);background:rgba(34,211,238,.06);color:var(--muted);font-size:12px;line-height:1.35}
+    /* Print */
+    @media print{
+      body{background:white;color:black}
+      .tabs,.actions,#offlineChip{display:none !important}
+      .card{box-shadow:none;backdrop-filter:none;background:white;border:1px solid #ddd}
+      .wrap{padding:0}
+      canvas{height:220px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOCK -->
+<div id="lock" class="lockWrap" style="display:none;">
+  <div class="card lockCard">
+    <p class="lockTitle">Suivi Privé V4 — accès sécurisé</p>
+    <p class="lockSub">Données chiffrées localement (AES‑GCM). Sans mot de passe, elles sont illisibles.</p>
+    <div class="two">
+      <div>
+        <label>Mot de passe</label>
+        <input id="pass" type="password" placeholder="Ton mot de passe" />
+      </div>
+      <div>
+        <label>Confirmation (si création)</label>
+        <input id="pass2" type="password" placeholder="Confirme" />
+      </div>
+    </div>
+    <div class="actions">
+      <button id="unlockBtn">Déverrouiller</button>
+      <button class="secondary" id="setPassBtn">Créer / changer</button>
+    </div>
+    <div class="note">
+      <b>Auto‑lock :</b> l’app se verrouille après 5 minutes d’inactivité (réglable).<br>
+      <b>Mot de passe oublié :</b> impossible de récupérer les données. Pense à exporter un backup JSON privé.
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>Dashboard Fitness — Suivi Privé V4</h1>
+        <p>Quotidien + Hebdo • Graph • Ajustement intelligent • Installable • Offline</p>
+      </div>
+      <div class="chip" id="offlineChip">⚡ <b>Offline</b> OK</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="daily">Quotidien</button>
+      <button class="tab" data-tab="weekly">Hebdo</button>
+      <button class="tab" data-tab="export">Export</button>
+      <button class="tab" data-tab="settings">Réglages</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="grid2">
+      <div class="card">
+        <h2>Résumé</h2>
+        <div class="kpi">
+          <div class="box"><div class="t">Poids (dernier)</div><div class="v" id="kpiWeight">—</div></div>
+          <div class="box"><div class="t">Tendance 7j</div><div class="v" id="kpiTrend">—</div></div>
+          <div class="box"><div class="t">Calories reco (hebdo)</div><div class="v" id="kpiRec">—</div></div>
+          <div class="box"><div class="t">ETA objectif</div><div class="v" id="kpiEta">—</div></div>
+        </div>
+        <div class="row3" style="margin-top:10px">
+          <div class="pill" id="pillStatus">Statut : —</div>
+          <div class="pill" id="pillPace">Rythme : —</div>
+          <div class="pill" id="pillTdee">TDEE : —</div>
+        </div>
+        <div class="mini">Le poids varie (eau, glycogène). Fie‑toi surtout à la <b>tendance 7 jours</b> + au tour de taille.</div>
+      </div>
+
+      <div class="card">
+        <h2>Graph (poids, tendance, objectif)</h2>
+        <div class="chart">
+          <canvas id="chartWeight" width="1200" height="520"></canvas>
+          <div class="legend">
+            <span><span class="dot" style="background:var(--cyan)"></span>Poids</span>
+            <span><span class="dot" style="background:var(--blue)"></span>Moyenne 7j</span>
+            <span><span class="dot" style="background:var(--amber)"></span>Objectif</span>
+          </div>
+          <div class="mini" id="chartHint">Astuce : touche/clic sur le graph pour voir les valeurs.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Focus semaine (auto‑ajustement)</h2>
+        <div class="kpi">
+          <div class="box"><div class="t">Perte sem (moy 3)</div><div class="v" id="kpiAvg3">—</div></div>
+          <div class="box"><div class="t">Ajustement kcal</div><div class="v" id="kpiAdj">—</div></div>
+          <div class="box"><div class="t">Perte totale</div><div class="v" id="kpiLost">—</div></div>
+          <div class="box"><div class="t">Reste à perdre</div><div class="v" id="kpiRemain">—</div></div>
+        </div>
+        <div class="mini">Règle : si perte trop lente → -kcal ; trop rapide → +kcal. Bornée entre plancher/plafond.</div>
+      </div>
+
+      <div class="card">
+        <h2>Macros (optionnel)</h2>
+        <div class="row"><label>Protéines cible (g/j)</label><input id="macroP" type="number" step="1" value="180"></div>
+        <div class="row"><label>Calories du jour</label><input id="macroCal" type="number" step="10" value="1500"></div>
+        <div class="row"><label>Glucides (g) (opt.)</label><input id="macroC" type="number" step="1" placeholder="si vide, calcul auto"></div>
+        <div class="actions"><button class="secondary" id="calcMacrosBtn">Calculer</button></div>
+        <div class="mini" id="macroOut">—</div>
+      </div>
+    </div>
+
+    <!-- DAILY -->
+    <div id="tab-daily" class="grid" style="display:none;">
+      <div class="card">
+        <h2>Saisie du jour</h2>
+        <div class="row"><label>Date</label><input id="dDate" type="date"></div>
+        <div class="row"><label>Poids (kg)</label><input id="dWeight" type="number" step="0.1" placeholder="ex: 104.2"></div>
+        <div class="row"><label>Tour de taille (cm)</label><input id="dWaist" type="number" step="0.1" placeholder="optionnel"></div>
+        <div class="row"><label>Calories (kcal)</label><input id="dCalories" type="number" step="10" placeholder="optionnel"></div>
+        <div class="row"><label>Sport (min)</label><input id="dSport" type="number" step="5" placeholder="optionnel"></div>
+        <div class="row"><label>Sommeil (h)</label><input id="dSleep" type="number" step="0.5" placeholder="optionnel"></div>
+        <div class="row3">
+          <div><label>Faim (0–10)</label><input id="dHunger" type="number" min="0" max="10" step="1" value="3"></div>
+          <div><label>Énergie (0–10)</label><input id="dEnergy" type="number" min="0" max="10" step="1" value="7"></div>
+          <div><label>Stress (0–10)</label><input id="dStress" type="number" min="0" max="10" step="1" value="4"></div>
+        </div>
+        <label>Notes</label>
+        <textarea id="dNotes" placeholder="cravings, digestion, humeur, etc."></textarea>
+
+        <div class="actions">
+          <button id="saveDayBtn">Enregistrer / Mettre à jour</button>
+          <button class="secondary" id="delDayBtn">Supprimer</button>
+          <button class="secondary" id="lockBtn1">Verrouiller</button>
+        </div>
+        <div class="mini">Clique une ligne de l’historique pour recharger la journée.</div>
+      </div>
+
+      <div class="card">
+        <h2>Historique quotidien</h2>
+        <div style="overflow:auto;max-height:65vh;border-radius:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Poids</th><th>Moy 7j</th><th>Calories</th><th>Sport</th><th>Sommeil</th><th>Énergie</th>
+              </tr>
+            </thead>
+            <tbody id="dailyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY -->
+    <div id="tab-weekly" class="grid" style="display:none;">
+      <div class="card">
+        <h2>Saisie hebdo + ajustement</h2>
+        <div class="row"><label>Date de départ</label><input id="startDate" type="date"></div>
+        <div class="row"><label>Poids de départ (kg)</label><input id="startWeight" type="number" step="0.1" placeholder="ex: 106"></div>
+        <div class="row"><label>Objectif (kg)</label><input id="goalWeight" type="number" step="0.1" value="90"></div>
+        <div class="row"><label>Calories de base (kcal)</label><input id="baseKcal" type="number" step="10" value="1500"></div>
+
+        <div class="row"><label>Semaine #</label><input id="wNum" type="number" step="1" value="1"></div>
+        <div class="row"><label>Poids (kg)</label><input id="wWeight" type="number" step="0.1" placeholder="ex: 104.2"></div>
+        <div class="row"><label>Calories moyennes (opt.)</label><input id="wCalories" type="number" step="10" placeholder="optionnel"></div>
+        <div class="row"><label>Entraînements (#/sem)</label><input id="wTrain" type="number" step="1" min="0" max="14" value="4"></div>
+        <div class="actions">
+          <button id="saveWeekBtn">Ajouter / Mettre à jour</button>
+          <button class="secondary" id="lockBtn2">Verrouiller</button>
+        </div>
+        <div class="mini">Clique une semaine dans le tableau pour modifier.</div>
+      </div>
+
+      <div class="card">
+        <h2>Historique hebdo</h2>
+        <div style="overflow:auto;max-height:65vh;border-radius:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Semaine</th><th>Date</th><th>Poids</th><th>Perte</th><th>Moy 3</th><th>Ajust.</th><th>Reco</th><th>Statut</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div id="tab-export" class="grid2" style="display:none;">
+      <div class="card">
+        <h2>Backup & fichiers</h2>
+        <div class="actions">
+          <button id="exportJsonBtn">Exporter JSON (backup)</button>
+          <button class="secondary" id="importJsonBtn">Importer JSON</button>
+          <button class="secondary" id="exportCsvBtn">Exporter CSV (quotidien)</button>
+          <button class="secondary" id="printBtn">Imprimer / PDF</button>
+        </div>
+        <div class="mini">Le JSON exporté est <b>en clair</b> : garde-le privé. (Le stockage interne reste chiffré.)</div>
+      </div>
+      <div class="card">
+        <h2>Danger zone</h2>
+        <div class="actions">
+          <button class="danger" id="wipeBtn">Effacer tout sur cet appareil</button>
+          <button class="secondary" id="lockBtn3">Verrouiller</button>
+        </div>
+        <div class="mini">Effacer = suppression totale locale. Pas de récupération possible.</div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="tab-settings" class="grid" style="display:none;">
+      <div class="card">
+        <h2>Réglages auto‑lock & ajustement</h2>
+        <div class="row3">
+          <div><label>Auto‑lock (min)</label><input id="sLockMin" type="number" step="1" min="1" value="5"></div>
+          <div><label>Objectif perte/sem (kg)</label><input id="sGoalLoss" type="number" step="0.1" value="1.0"></div>
+          <div><label>Pas kcal</label><input id="sStep" type="number" step="10" value="150"></div>
+        </div>
+        <div class="row3">
+          <div><label>Seuil trop lent (kg)</label><input id="sSlow" type="number" step="0.05" value="0.25"></div>
+          <div><label>Seuil trop rapide (kg)</label><input id="sFast" type="number" step="0.05" value="0.5"></div>
+          <div><label>TDEE smoothing (jours)</label><input id="sTdeeDays" type="number" step="1" min="7" value="21"></div>
+        </div>
+        <div class="row3">
+          <div><label>Plancher kcal</label><input id="sFloor" type="number" step="10" value="1300"></div>
+          <div><label>Plafond kcal</label><input id="sCeil" type="number" step="10" value="1900"></div>
+          <div><label>Mode</label>
+            <select id="sMode">
+              <option value="agressif">Cut agressif</option>
+              <option value="safe">Cut sécurisé</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="saveSettingsBtn">Enregistrer</button>
+          <button class="secondary" id="changePassBtn">Changer mot de passe</button>
+          <button class="secondary" id="lockBtn4">Verrouiller</button>
+        </div>
+        <div class="mini">Mode agressif = tolérance plus élevée à la vitesse de perte, mode sécurisé = ajustements plus prudents.</div>
+      </div>
+
+      <div class="card">
+        <h2>Notifications (optionnel)</h2>
+        <div class="actions">
+          <button class="secondary" id="notifBtn">Autoriser notifications</button>
+          <button class="secondary" id="testNotifBtn">Tester notification</button>
+        </div>
+        <div class="mini">Selon l’appareil, les notifications PWA peuvent demander une installation préalable.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+
+  // -------------------- Crypto storage (AES-GCM + PBKDF2) --------------------
+  const STORE_KEY = 'fit_v4_cipher';
+  const META_KEY  = 'fit_v4_meta';
+
+  const metaDefault = {
+    version: 4,
+    salt_b64: null,
+    iters: 250000,
+    settings: {
+      lockMin: 5,
+      mode: 'agressif',
+      goalLoss: 1.0,
+      slowThresh: 0.25,
+      fastThresh: 0.5,
+      kcalStep: 150,
+      kcalFloor: 1300,
+      kcalCeil: 1900,
+      tdeeDays: 21
+    },
+    config: {
+      startDate: null,
+      startWeight: null,
+      goalWeight: 90,
+      baseKcal: 1500
+    }
+  };
+
+  let META = null;
+  let PASS = null;
+
+  const state = {
+    daily: [],  // {date, weight, waist, calories, sportMin, sleepH, hunger, energy, stress, notes}
+    weekly: []  // {week, weight, calories, train, ...computed}
+  };
+
+  function b64(bytes){ let s=''; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s); }
+  function unb64(s){ const bin=atob(s); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return bytes; }
+
+  async function deriveKey(pass, salt){
+    const enc = new TextEncoder().encode(pass);
+    const km = await crypto.subtle.importKey('raw', enc, {name:'PBKDF2'}, false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      {name:'PBKDF2', salt, iterations: META.iters, hash:'SHA-256'},
+      km,
+      {name:'AES-GCM', length:256},
+      false,
+      ['encrypt','decrypt']
+    );
+  }
+
+  async function encryptJSON(obj){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const salt = META.salt_b64 ? unb64(META.salt_b64) : crypto.getRandomValues(new Uint8Array(16));
+    if(!META.salt_b64) META.salt_b64 = b64(salt);
+    const key = await deriveKey(PASS, salt);
+    const data = new TextEncoder().encode(JSON.stringify(obj));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, data);
+    return { iv_b64: b64(iv), ct_b64: b64(new Uint8Array(ct)) };
+  }
+
+  async function decryptJSON(payload){
+    const salt = META.salt_b64 ? unb64(META.salt_b64) : null;
+    if(!salt) throw new Error('No salt');
+    const key = await deriveKey(PASS, salt);
+    const iv = unb64(payload.iv_b64);
+    const ct = unb64(payload.ct_b64);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function loadMeta(){
+    const raw = localStorage.getItem(META_KEY);
+    if(raw){ try{ META = {...metaDefault, ...JSON.parse(raw)}; } catch{ META = structuredClone(metaDefault); } }
+    else META = structuredClone(metaDefault);
+
+    if(!META.config.startDate){
+      const d = new Date();
+      META.config.startDate = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    }
+  }
+  function saveMeta(){ localStorage.setItem(META_KEY, JSON.stringify(META)); }
+
+  async function saveState(){
+    const payload = await encryptJSON({META, state});
+    localStorage.setItem(STORE_KEY, JSON.stringify(payload));
+    saveMeta();
+  }
+
+  async function loadState(){
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const payload = JSON.parse(raw);
+    const data = await decryptJSON(payload);
+    if(data?.state){
+      state.daily = Array.isArray(data.state.daily) ? data.state.daily : [];
+      state.weekly = Array.isArray(data.state.weekly) ? data.state.weekly : [];
+    }
+    if(data?.META){ META = {...META, ...data.META}; }
+  }
+
+  // -------------------- Utils --------------------
+  function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+  function round1(v){ return (v==null||Number.isNaN(v)) ? '' : Math.round(v*10)/10; }
+  function round0(v){ return (v==null||Number.isNaN(v)) ? '' : Math.round(v); }
+  function todayISO(){
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+  function avg(arr){
+    const v = arr.filter(x=>x!=null && !Number.isNaN(x));
+    if(!v.length) return null;
+    return v.reduce((s,x)=>s+x,0)/v.length;
+  }
+
+  function rollingAvgDaily(days=7){
+    const sorted = [...state.daily].sort((a,b)=>a.date.localeCompare(b.date));
+    const out = new Map();
+    for(let i=0;i<sorted.length;i++){
+      const slice = sorted.slice(Math.max(0,i-days+1), i+1).map(x=>x.weight);
+      out.set(sorted[i].date, avg(slice));
+    }
+    return out;
+  }
+
+  function weekDateISO(week){
+    const base = new Date(META.config.startDate + 'T00:00:00');
+    const d = new Date(base.getTime() + (week-1)*7*24*60*60*1000);
+    return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+
+  function weeklyRecalc(){
+    state.weekly.sort((a,b)=>a.week-b.week);
+    let prev = META.config.startWeight;
+    for(let i=0;i<state.weekly.length;i++){
+      const w = state.weekly[i];
+      w.date = weekDateISO(w.week);
+      w.loss = (prev!=null && w.weight!=null) ? (prev - w.weight) : null;
+
+      const getLoss = (idx)=>{
+        const ww = state.weekly[idx];
+        return (ww && ww.loss!=null) ? ww.loss : null;
+      };
+      const arr = [getLoss(i), getLoss(i-1), getLoss(i-2)].filter(v=>v!=null);
+      w.avg3 = arr.length ? (arr.reduce((s,v)=>s+v,0)/arr.length) : null;
+
+      // Adj logic (mode)
+      const mode = META.settings.mode || 'agressif';
+      const goal = META.settings.goalLoss;
+      const slow = META.settings.slowThresh;
+      const fast = META.settings.fastThresh;
+
+      if(w.avg3==null) w.adj = 0;
+      else{
+        const slowThresh = (mode==='safe') ? (goal - slow*0.75) : (goal - slow);
+        const fastThresh = (mode==='safe') ? (goal + fast*0.75) : (goal + fast);
+        if(w.avg3 < slowThresh) w.adj = -META.settings.kcalStep;
+        else if(w.avg3 > fastThresh) w.adj = +META.settings.kcalStep;
+        else w.adj = 0;
+      }
+
+      const prevRec = (i===0) ? META.config.baseKcal : (state.weekly[i-1].rec ?? META.config.baseKcal);
+      w.rec = clamp(prevRec + w.adj, META.settings.kcalFloor, META.settings.kcalCeil);
+
+      if(w.avg3==null) w.status='En attente';
+      else if(w.adj===0) w.status='OK';
+      else if(w.adj<0) w.status='Trop lent';
+      else w.status='Trop rapide';
+
+      prev = w.weight;
+    }
+  }
+
+  // Rough TDEE estimate: based on avg daily calories vs weekly weight change.
+  // Assumes 1kg fat ~ 7700 kcal. This is only a heuristic.
+  function estimateTDEE(){
+    // Use recent N days (tdeeDays) where calories are available
+    const N = Math.max(7, parseInt(META.settings.tdeeDays||21,10));
+    const sorted = [...state.daily].sort((a,b)=>a.date.localeCompare(b.date));
+    const recent = sorted.slice(-N);
+    const cals = recent.map(d=>d.calories).filter(v=>v!=null && !Number.isNaN(v));
+    if(cals.length < Math.max(7, Math.floor(N*0.5))) return null;
+
+    // approximate daily deficit from weight trend: compare first/last weight in window
+    const wFirst = recent.find(d=>d.weight!=null)?.weight ?? null;
+    const wLast  = [...recent].reverse().find(d=>d.weight!=null)?.weight ?? null;
+    if(wFirst==null || wLast==null) return null;
+
+    const deltaKg = wFirst - wLast; // positive if loss
+    const days = recent.length || 1;
+    const dailyDeficit = (deltaKg * 7700) / days; // kcal/day
+    const avgCal = avg(cals);
+    return avgCal + dailyDeficit;
+  }
+
+  function pillHTML(status){
+    if(status==='OK') return `<span class="pill ok">Statut : OK</span>`;
+    if(status==='Trop lent') return `<span class="pill warn">Statut : trop lent</span>`;
+    if(status==='Trop rapide') return `<span class="pill bad">Statut : trop rapide</span>`;
+    return `<span class="pill">Statut : en attente</span>`;
+  }
+
+  // -------------------- Tabs & Render --------------------
+  function setActiveTab(name){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+    ['dashboard','daily','weekly','export','settings'].forEach(x=>{
+      document.getElementById('tab-'+x).style.display = (x===name) ? '' : 'none';
+    });
+    renderAll(); // quick refresh per tab
+  }
+
+  function renderDailyTable(){
+    const body = $('dailyBody');
+    body.innerHTML = '';
+    const roll = rollingAvgDaily(7);
+    const rows = [...state.daily].sort((a,b)=>b.date.localeCompare(a.date));
+    for(const d of rows){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${d.date}</td>
+        <td>${d.weight!=null?round1(d.weight):''}</td>
+        <td>${roll.get(d.date)!=null?round1(roll.get(d.date)):''}</td>
+        <td>${d.calories!=null?round0(d.calories):''}</td>
+        <td>${d.sportMin!=null?round0(d.sportMin):''}</td>
+        <td>${d.sleepH!=null?round1(d.sleepH):''}</td>
+        <td>${d.energy!=null?round0(d.energy):''}</td>
+      `;
+      tr.style.cursor = 'pointer';
+      tr.addEventListener('click', ()=>loadDailyToForm(d.date));
+      body.appendChild(tr);
+    }
+  }
+
+  function renderWeeklyTable(){
+    weeklyRecalc();
+    const body = $('weeklyBody');
+    body.innerHTML = '';
+    for(const w of state.weekly){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${w.week}</td>
+        <td>${w.date||''}</td>
+        <td>${w.weight!=null?round1(w.weight):''}</td>
+        <td>${w.loss!=null?round1(w.loss):''}</td>
+        <td>${w.avg3!=null?round1(w.avg3):''}</td>
+        <td>${w.adj!=null?((w.adj>0?'+':'')+round0(w.adj)):''}</td>
+        <td>${w.rec!=null?round0(w.rec):''}</td>
+        <td>${pillHTML(w.status)}</td>
+      `;
+      tr.style.cursor='pointer';
+      tr.addEventListener('click', ()=>loadWeeklyToForm(w.week));
+      body.appendChild(tr);
+    }
+  }
+
+  function renderDashboard(){
+    const lastDaily = [...state.daily].sort((a,b)=>b.date.localeCompare(a.date))[0] || null;
+    const roll = rollingAvgDaily(7);
+    const trend = lastDaily ? roll.get(lastDaily.date) : null;
+
+    weeklyRecalc();
+    const lastW = state.weekly.length ? state.weekly[state.weekly.length-1] : null;
+
+    const rec = lastW?.rec ?? META.config.baseKcal;
+    const avg3 = lastW?.avg3 ?? null;
+    const status = lastW?.status ?? 'En attente';
+
+    $('kpiWeight').textContent = lastDaily?.weight!=null ? `${round1(lastDaily.weight)} kg` : '—';
+    $('kpiTrend').textContent  = trend!=null ? `${round1(trend)} kg` : '—';
+    $('kpiRec').textContent    = rec!=null ? `${round0(rec)} kcal` : '—';
+
+    // ETA
+    if(avg3!=null && avg3>0 && lastW?.weight!=null){
+      const remaining = Math.max(0, lastW.weight - META.config.goalWeight);
+      const weeksLeft = remaining / avg3;
+      const eta = new Date(new Date(lastW.date + 'T00:00:00').getTime() + weeksLeft*7*24*60*60*1000);
+      const iso = new Date(eta.getTime() - eta.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      $('kpiEta').textContent = iso;
+    } else $('kpiEta').textContent = '—';
+
+    // Status pills
+    $('pillStatus').outerHTML = `<div class="pill ${status==='OK'?'ok':(status==='Trop lent'?'warn':(status==='Trop rapide'?'bad':''))}" id="pillStatus">${(status==='OK')?'Statut : OK':(status==='Trop lent'?'Statut : trop lent':(status==='Trop rapide'?'Statut : trop rapide':'Statut : en attente'))}</div>`;
+
+    $('pillPace').textContent = (avg3!=null) ? `Rythme : ${round1(avg3)} kg/sem` : 'Rythme : —';
+
+    const tdee = estimateTDEE();
+    $('pillTdee').textContent = tdee!=null ? `TDEE : ~${round0(tdee)} kcal` : 'TDEE : —';
+
+    // Weekly focus KPIs
+    $('kpiAvg3').textContent = (avg3!=null) ? `${round1(avg3)} kg/sem` : '—';
+    $('kpiAdj').textContent  = (lastW?.adj!=null) ? `${(lastW.adj>0?'+':'')}${round0(lastW.adj)} kcal` : '—';
+
+    if(META.config.startWeight!=null && lastW?.weight!=null){
+      $('kpiLost').textContent = `${round1(META.config.startWeight - lastW.weight)} kg`;
+      $('kpiRemain').textContent = `${round1(lastW.weight - META.config.goalWeight)} kg`;
+    } else {
+      $('kpiLost').textContent = '—';
+      $('kpiRemain').textContent = '—';
+    }
+
+    drawChart(); // keep chart updated
+  }
+
+  // -------------------- Chart with tooltip --------------------
+  let chartHit = null;
+  function drawChart(){
+    const canvas = $('chartWeight');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    const sorted = [...state.daily].sort((a,b)=>a.date.localeCompare(b.date)).filter(d=>d.weight!=null);
+    if(sorted.length < 2){
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.font = '24px system-ui';
+      ctx.fillText('Ajoute des jours pour voir le graph.', 24, 70);
+      return;
+    }
+    const roll = rollingAvgDaily(7);
+
+    const weights = sorted.map(d=>d.weight);
+    const minW = Math.min(...weights, META.config.goalWeight);
+    const maxW = Math.max(...weights, META.config.goalWeight);
+    const pad = 56, x0=pad, y0=pad, x1=W-pad, y1=H-pad;
+
+    const x = (i)=> x0 + (x1-x0) * (i/(sorted.length-1));
+    const y = (val)=>{
+      const t = (val - minW) / (maxW - minW || 1);
+      return y1 - t*(y1-y0);
+    };
+
+    // grid
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 1;
+    for(let i=0;i<6;i++){
+      const yy = y0 + (y1-y0)*i/5;
+      ctx.beginPath(); ctx.moveTo(x0,yy); ctx.lineTo(x1,yy); ctx.stroke();
+    }
+
+    // goal line
+    ctx.strokeStyle = 'rgba(251,191,36,.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y(META.config.goalWeight)); ctx.lineTo(x1, y(META.config.goalWeight)); ctx.stroke();
+
+    // series weight
+    ctx.strokeStyle = 'rgba(34,211,238,.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    sorted.forEach((d,i)=>{
+      const xx = x(i), yy = y(d.weight);
+      if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+    });
+    ctx.stroke();
+
+    // series 7d
+    ctx.strokeStyle = 'rgba(96,165,250,.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    sorted.forEach((d,i)=>{
+      const v = roll.get(d.date);
+      if(v==null) return;
+      const xx=x(i), yy=y(v);
+      if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+    });
+    ctx.stroke();
+
+    // points
+    const pts = [];
+    ctx.fillStyle = 'rgba(34,211,238,.95)';
+    sorted.forEach((d,i)=>{
+      const xx=x(i), yy=y(d.weight);
+      pts.push({x:xx,y:yy,date:d.date,weight:d.weight,avg7:roll.get(d.date)});
+      ctx.beginPath(); ctx.arc(xx,yy,4.0,0,Math.PI*2); ctx.fill();
+    });
+
+    // axis labels
+    ctx.fillStyle = 'rgba(226,232,240,.85)';
+    ctx.font = '16px system-ui';
+    ctx.fillText(`${round1(maxW)} kg`, 12, y0+4);
+    ctx.fillText(`${round1(minW)} kg`, 12, y1);
+
+    // Tooltip
+    if(chartHit){
+      const p = chartHit;
+      ctx.strokeStyle = 'rgba(255,255,255,.14)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(p.x, y0); ctx.lineTo(p.x, y1); ctx.stroke();
+
+      const boxW = 290, boxH = 88;
+      let bx = p.x + 14;
+      let by = p.y - boxH - 10;
+      if(bx+boxW>W-pad) bx = p.x - boxW - 14;
+      if(by<pad) by = p.y + 14;
+
+      ctx.fillStyle = 'rgba(2,6,23,.92)';
+      ctx.strokeStyle = 'rgba(255,255,255,.12)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, bx, by, boxW, boxH, 14, true, true);
+
+      ctx.fillStyle = 'rgba(226,232,240,.92)';
+      ctx.font = '15px system-ui';
+      ctx.fillText(`${p.date}`, bx+12, by+26);
+      ctx.fillStyle = 'rgba(34,211,238,.95)';
+      ctx.fillText(`Poids: ${round1(p.weight)} kg`, bx+12, by+48);
+      ctx.fillStyle = 'rgba(96,165,250,.95)';
+      const a7 = (p.avg7!=null) ? round1(p.avg7) : '—';
+      ctx.fillText(`Moy 7j: ${a7} kg`, bx+12, by+70);
+    }
+
+    // attach points for hit-testing
+    canvas.__points = pts;
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    if (w < 2 * r) r = w / 2;
+    if (h < 2 * r) r = h / 2;
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function pickPointFromEvent(ev){
+    const canvas = $('chartWeight');
+    const rect = canvas.getBoundingClientRect();
+    const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    const py = (ev.touches ? ev.touches[0].clientY : ev.clientY) - rect.top;
+    // scale to canvas coords
+    const x = px * (canvas.width / rect.width);
+    const y = py * (canvas.height / rect.height);
+    const pts = canvas.__points || [];
+    let best = null, bestD = 1e9;
+    for(const p of pts){
+      const d = (p.x-x)*(p.x-x) + (p.y-y)*(p.y-y);
+      if(d < bestD){ bestD = d; best = p; }
+    }
+    if(best && bestD < 1200) return best; // threshold
+    return null;
+  }
+
+  // -------------------- Forms actions --------------------
+  function upsertDaily(){
+    const date = $('dDate').value;
+    const weight = parseFloat($('dWeight').value);
+    if(!date){ alert('Entre une date'); return false; }
+    if(Number.isNaN(weight)){ alert('Entre ton poids'); return false; }
+
+    const entry = {
+      date,
+      weight,
+      waist: $('dWaist').value===''?null:parseFloat($('dWaist').value),
+      calories: $('dCalories').value===''?null:parseFloat($('dCalories').value),
+      sportMin: $('dSport').value===''?null:parseFloat($('dSport').value),
+      sleepH: $('dSleep').value===''?null:parseFloat($('dSleep').value),
+      hunger: $('dHunger').value===''?null:parseFloat($('dHunger').value),
+      energy: $('dEnergy').value===''?null:parseFloat($('dEnergy').value),
+      stress: $('dStress').value===''?null:parseFloat($('dStress').value),
+      notes: $('dNotes').value || ''
+    };
+
+    const idx = state.daily.findIndex(d=>d.date===date);
+    if(idx>=0) state.daily[idx] = {...state.daily[idx], ...entry};
+    else state.daily.push(entry);
+    state.daily.sort((a,b)=>a.date.localeCompare(b.date));
+    return true;
+  }
+
+  function deleteDaily(){
+    const date = $('dDate').value;
+    if(!date) return false;
+    const idx = state.daily.findIndex(d=>d.date===date);
+    if(idx<0){ alert('Aucune entrée'); return false; }
+    if(!confirm('Supprimer cette journée ?')) return false;
+    state.daily.splice(idx,1);
+    return true;
+  }
+
+  function loadDailyToForm(date){
+    const d = state.daily.find(x=>x.date===date);
+    if(!d) return;
+    $('dDate').value = d.date;
+    $('dWeight').value = d.weight ?? '';
+    $('dWaist').value = d.waist ?? '';
+    $('dCalories').value = d.calories ?? '';
+    $('dSport').value = d.sportMin ?? '';
+    $('dSleep').value = d.sleepH ?? '';
+    $('dHunger').value = d.hunger ?? 3;
+    $('dEnergy').value = d.energy ?? 7;
+    $('dStress').value = d.stress ?? 4;
+    $('dNotes').value = d.notes ?? '';
+  }
+
+  function upsertWeekly(){
+    META.config.startDate = $('startDate').value;
+    META.config.startWeight = parseFloat($('startWeight').value);
+    META.config.goalWeight = parseFloat($('goalWeight').value);
+    META.config.baseKcal = parseFloat($('baseKcal').value);
+
+    const week = parseInt($('wNum').value,10);
+    const weight = parseFloat($('wWeight').value);
+    if(!META.config.startDate){ alert('Date de départ manquante'); return false; }
+    if(Number.isNaN(META.config.startWeight)){ alert('Poids de départ manquant'); return false; }
+    if(!week || week<1){ alert('Semaine invalide'); return false; }
+    if(Number.isNaN(weight)){ alert('Poids hebdo manquant'); return false; }
+
+    const entry = {
+      week,
+      weight,
+      calories: $('wCalories').value===''?null:parseFloat($('wCalories').value),
+      train: $('wTrain').value===''?null:parseInt($('wTrain').value,10),
+    };
+
+    const idx = state.weekly.findIndex(w=>w.week===week);
+    if(idx>=0) state.weekly[idx] = {...state.weekly[idx], ...entry};
+    else state.weekly.push(entry);
+    state.weekly.sort((a,b)=>a.week-b.week);
+    return true;
+  }
+
+  function loadWeeklyToForm(week){
+    const w = state.weekly.find(x=>x.week===week);
+    if(!w) return;
+    $('wNum').value = w.week;
+    $('wWeight').value = w.weight ?? '';
+    $('wCalories').value = w.calories ?? '';
+    $('wTrain').value = w.train ?? 4;
+  }
+
+  // -------------------- Export / Import --------------------
+  function exportJSON(){
+    const blob = new Blob([JSON.stringify({META, state}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'suivi-v4-fitness.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportCSV(){
+    const rows = [['date','weight','waist','calories','sportMin','sleepH','hunger','energy','stress','notes']];
+    const sorted = [...state.daily].sort((a,b)=>a.date.localeCompare(b.date));
+    for(const d of sorted){
+      rows.push([
+        d.date, d.weight??'', d.waist??'', d.calories??'', d.sportMin??'', d.sleepH??'',
+        d.hunger??'', d.energy??'', d.stress??'', String(d.notes||'').replace(/\n/g,' ').replace(/\"/g,'\"\"')
+      ]);
+    }
+    const csv = rows.map(r=>r.map(x=>`"${String(x)}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'suivi-v4-quotidien.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importJSON(){
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/json';
+    inp.onchange = async ()=>{
+      const file = inp.files?.[0];
+      if(!file) return;
+      const r = new FileReader();
+      r.onload = async ()=>{
+        try{
+          const parsed = JSON.parse(String(r.result));
+          if(!parsed?.META || !parsed?.state) throw new Error('Format invalide');
+          META = {...META, ...parsed.META};
+          state.daily = Array.isArray(parsed.state.daily) ? parsed.state.daily : [];
+          state.weekly = Array.isArray(parsed.state.weekly) ? parsed.state.weekly : [];
+          renderAll();
+          await saveState();
+          alert('Import réussi');
+        }catch(e){
+          alert('Import impossible : ' + (e?.message || 'erreur'));
+        }
+      };
+      r.readAsText(file);
+    };
+    inp.click();
+  }
+
+  function printPDF(){ window.print(); }
+
+  async function wipeAll(){
+    if(!confirm('Effacer toutes les données locales ?')) return;
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(META_KEY);
+    location.reload();
+  }
+
+  // -------------------- Macros --------------------
+  function calcMacros(){
+    const p = parseFloat($('macroP').value);
+    const cal = parseFloat($('macroCal').value);
+    const cIn = $('macroC').value===''?null:parseFloat($('macroC').value);
+    if(Number.isNaN(p) || Number.isNaN(cal)){ $('macroOut').textContent='Entre protéines + calories.'; return; }
+    const pCal = p*4;
+    if(pCal>cal){ $('macroOut').textContent=`Protéines trop hautes pour ${round0(cal)} kcal.`; return; }
+    const remaining = cal - pCal;
+    let c = cIn;
+    if(c==null) c = Math.max(0, Math.floor((remaining/2)/4));
+    const cCal = c*4;
+    const f = Math.max(0, Math.floor((cal - pCal - cCal)/9));
+    const total = pCal + cCal + f*9;
+    $('macroOut').textContent = `Cible ~ P ${round0(p)}g / C ${round0(c)}g / F ${round0(f)}g (≈ ${round0(total)} kcal)`;
+  }
+
+  // -------------------- Notifications --------------------
+  async function requestNotifs(){
+    if(!('Notification' in window)){ alert('Notifications non supportées ici.'); return; }
+    const perm = await Notification.requestPermission();
+    alert('Permission : ' + perm);
+  }
+  function testNotif(){
+    if(!('Notification' in window)){ alert('Notifications non supportées ici.'); return; }
+    if(Notification.permission!=='granted'){ alert('Autorise d’abord les notifications.'); return; }
+    new Notification('Suivi V4', { body: 'Rappel : note ton poids / calories du jour.' });
+  }
+
+  // -------------------- Auto-lock --------------------
+  let lockTimer = null;
+  function resetAutoLock(){
+    if(!META) return;
+    const min = Math.max(1, parseInt(META.settings.lockMin||5,10));
+    if(lockTimer) clearTimeout(lockTimer);
+    lockTimer = setTimeout(()=>{ showLock(); }, min*60*1000);
+  }
+  ['click','keydown','touchstart','mousemove'].forEach(ev=>window.addEventListener(ev, ()=>{ if($('app').style.display!=='none') resetAutoLock(); }, {passive:true}));
+
+  function showLock(){ $('lock').style.display='flex'; $('app').style.display='none'; }
+  function showApp(){ $('lock').style.display='none'; $('app').style.display='block'; resetAutoLock(); }
+
+  // -------------------- Settings --------------------
+  async function saveSettings(){
+    META.settings.lockMin = parseInt($('sLockMin').value,10);
+    META.settings.mode = $('sMode').value;
+    META.settings.goalLoss = parseFloat($('sGoalLoss').value);
+    META.settings.slowThresh = parseFloat($('sSlow').value);
+    META.settings.fastThresh = parseFloat($('sFast').value);
+    META.settings.kcalStep = parseFloat($('sStep').value);
+    META.settings.kcalFloor = parseFloat($('sFloor').value);
+    META.settings.kcalCeil = parseFloat($('sCeil').value);
+    META.settings.tdeeDays = parseInt($('sTdeeDays').value,10);
+    saveMeta();
+    renderAll();
+    await saveState();
+    alert('Réglages enregistrés');
+  }
+
+  function changePasswordFlow(){
+    showLock();
+    alert('Entre le nouveau mot de passe puis clique “Créer / changer”.');
+  }
+
+  // -------------------- Lock flow --------------------
+  async function setPassword(){
+    const p1 = $('pass').value || '';
+    const p2 = $('pass2').value || '';
+    if(p1.length < 6){ alert('Mot de passe (>= 6 caractères)'); return; }
+    if(p1 !== p2){ alert('Confirmation différente'); return; }
+    PASS = p1;
+    META.salt_b64 = b64(crypto.getRandomValues(new Uint8Array(16))); // rotate salt
+    saveMeta();
+    await saveState();
+    $('pass').value=''; $('pass2').value='';
+    alert('Mot de passe enregistré.');
+  }
+
+  async function unlock(){
+    const p = $('pass').value || '';
+    if(!p){ alert('Entre ton mot de passe'); return; }
+    PASS = p;
+    try{
+      await loadState();
+      $('pass').value='';
+      showApp();
+      renderAll();
+    }catch(e){
+      PASS = null;
+      alert('Mot de passe incorrect ou données corrompues.');
+    }
+  }
+
+  // -------------------- Render all --------------------
+  function renderAll(){
+    // Fill defaults
+    $('dDate').value = $('dDate').value || todayISO();
+
+    $('startDate').value = META.config.startDate;
+    $('startWeight').value = META.config.startWeight ?? '';
+    $('goalWeight').value = META.config.goalWeight ?? 90;
+    $('baseKcal').value = META.config.baseKcal ?? 1500;
+
+    $('sLockMin').value = META.settings.lockMin ?? 5;
+    $('sMode').value = META.settings.mode ?? 'agressif';
+    $('sGoalLoss').value = META.settings.goalLoss ?? 1.0;
+    $('sSlow').value = META.settings.slowThresh ?? 0.25;
+    $('sFast').value = META.settings.fastThresh ?? 0.5;
+    $('sStep').value = META.settings.kcalStep ?? 150;
+    $('sFloor').value = META.settings.kcalFloor ?? 1300;
+    $('sCeil').value = META.settings.kcalCeil ?? 1900;
+    $('sTdeeDays').value = META.settings.tdeeDays ?? 21;
+
+    renderDailyTable();
+    renderWeeklyTable();
+    renderDashboard();
+  }
+
+  async function persist(){
+    await saveState();
+    renderAll();
+  }
+
+  // -------------------- Init --------------------
+  (function init(){
+    loadMeta();
+    showLock();
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click', ()=>setActiveTab(btn.dataset.tab)));
+
+    // Lock
+    $('unlockBtn').addEventListener('click', unlock);
+    $('setPassBtn').addEventListener('click', setPassword);
+
+    // Daily
+    $('dDate').value = todayISO();
+    $('saveDayBtn').addEventListener('click', async ()=>{ if(upsertDaily()) await persist(); });
+    $('delDayBtn').addEventListener('click', async ()=>{ if(deleteDaily()) await persist(); });
+    $('lockBtn1').addEventListener('click', showLock);
+
+    // Weekly
+    $('saveWeekBtn').addEventListener('click', async ()=>{ if(upsertWeekly()) await persist(); });
+    $('lockBtn2').addEventListener('click', showLock);
+
+    // Export
+    $('exportJsonBtn').addEventListener('click', exportJSON);
+    $('importJsonBtn').addEventListener('click', importJSON);
+    $('exportCsvBtn').addEventListener('click', exportCSV);
+    $('printBtn').addEventListener('click', printPDF);
+    $('wipeBtn').addEventListener('click', wipeAll);
+    $('lockBtn3').addEventListener('click', showLock);
+
+    // Settings
+    $('saveSettingsBtn').addEventListener('click', saveSettings);
+    $('changePassBtn').addEventListener('click', changePasswordFlow);
+    $('lockBtn4').addEventListener('click', showLock);
+
+    // Macros
+    $('calcMacrosBtn').addEventListener('click', calcMacros);
+
+    // Notifs
+    $('notifBtn').addEventListener('click', requestNotifs);
+    $('testNotifBtn').addEventListener('click', testNotif);
+
+    // Chart interactions
+    const c = $('chartWeight');
+    c.addEventListener('click', (ev)=>{
+      const p = pickPointFromEvent(ev);
+      chartHit = p;
+      drawChart();
+      if(p){
+        $('chartHint').textContent = `${p.date} • poids ${round1(p.weight)} kg • moy7 ${p.avg7!=null?round1(p.avg7):'—'} kg`;
+      }
+    });
+    c.addEventListener('touchstart', (ev)=>{
+      const p = pickPointFromEvent(ev);
+      chartHit = p;
+      drawChart();
+      if(p){
+        $('chartHint').textContent = `${p.date} • poids ${round1(p.weight)} kg • moy7 ${p.avg7!=null?round1(p.avg7):'—'} kg`;
+      }
+    }, {passive:true});
+
+    // Online/offline badge
+    window.addEventListener('online', ()=>$('offlineChip').innerHTML='🌐 <b>En ligne</b>');
+    window.addEventListener('offline', ()=>$('offlineChip').innerHTML='⚡ <b>Offline</b> OK');
+
+  })();
+</script>
+</body>
+</html>
